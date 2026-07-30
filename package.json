@@ -1,0 +1,43 @@
+{
+  "name": "imgbed",
+  "version": "1.0.0",
+  "description": "A personal, local-disk image host with REST and MCP interfaces.",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/src/server.js",
+    "test": "tsx --test tests/**/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "verify": "npm run typecheck && npm test && npm run build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1097.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "ali-oss": "^6.23.0",
+    "basic-ftp": "^6.0.2",
+    "better-sqlite3": "^13.0.1",
+    "cos-nodejs-sdk-v5": "^3.0.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "qiniu": "^7.15.2",
+    "sharp": "^0.35.3",
+    "ssh2-sftp-client": "^12.1.1",
+    "upyun": "^3.4.6",
+    "webdav": "^5.10.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.2.0",
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
+  }
+}

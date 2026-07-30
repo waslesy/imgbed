@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fffbfe" />
+    <title>ImgBed · 个人图片库</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <section class="login" id="loginView">
+      <form class="login-card" id="loginForm">
+        <div class="brand-mark login-mark" aria-hidden="true">
+          <svg class="icon"><use href="/icons.svg#photo-library"></use></svg>
+        </div>
+        <div class="login-heading">
+          <span class="eyebrow">IMGBED</span>
+          <h1>欢迎回来</h1>
+          <p>登录你的个人图片资产库</p>
+        </div>
+        <label class="text-field">
+          <span>访问 Token</span>
+          <span class="field-control">
+            <svg class="icon field-icon" aria-hidden="true"><use href="/icons.svg#key"></use></svg>
+            <input id="tokenInput" type="password" autocomplete="current-password" required autofocus />
+          </span>
+        </label>
+        <button class="filled-button wide ripple-target" type="submit">
+          <span>进入图片库</span>
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-forward"></use></svg>
+        </button>
+        <div class="form-error" id="loginError" role="alert" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <div class="app hidden" id="appView">
+      <main class="app-shell">
+        <header class="top-app-bar">
+          <a class="brand" href="/" aria-label="ImgBed 个人图片库">
+            <span class="brand-mark" aria-hidden="true">
+              <svg class="icon"><use href="/icons.svg#photo-library"></use></svg>
+            </span>
+            <span class="brand-copy">
+              <strong>ImgBed</strong>
+              <small>你的图片资产库</small>
+            </span>
+          </a>
+
+          <div class="search">
+            <svg class="icon search-icon" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
+            <label class="visually-hidden" for="searchInput">搜索图片</label>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="搜索图片"
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="searchSyntaxMenu"
+            />
+            <kbd aria-hidden="true">/</kbd>
+            <div class="search-syntax-menu" id="searchSyntaxMenu" role="listbox" aria-label="搜索语法建议" hidden></div>
+          </div>
+
+          <div class="app-bar-actions">
+            <div class="header-stats" aria-label="图片库统计">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#inventory"></use></svg>
+              <span><strong id="imageCount">0</strong> 张</span>
+              <span class="stats-divider" aria-hidden="true"></span>
+              <span id="storageSize">0 B</span>
+            </div>
+            <button class="icon-button ripple-target" id="fabUploadButton" type="button" aria-label="上传图片">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#upload-file"></use></svg>
+            </button>
+            <button class="icon-button ripple-target" id="paletteButton" type="button" aria-label="动态配色" aria-expanded="false" aria-controls="palettePanel">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#palette"></use></svg>
+            </button>
+            <div class="menu-anchor">
+              <button class="icon-button ripple-target" id="themeButton" type="button" aria-label="选择主题" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu">
+                <svg class="icon" id="themeIcon" aria-hidden="true">
+                  <use id="themeIconUse" href="/icons.svg#system-mode"></use>
+                </svg>
+              </button>
+              <div class="floating-menu theme-menu" id="themeMenu" role="menu" aria-label="主题模式" hidden>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="true" data-theme-mode="system">
+                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#system-mode"></use></svg>
+                  <span>跟随系统</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-theme-mode="light">
+                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#light-mode"></use></svg>
+                  <span>亮色模式</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-theme-mode="dark">
+                  <svg class="icon" aria-hidden="true"><use href="/icons.svg#dark-mode"></use></svg>
+                  <span>暗色模式</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+              </div>
+            </div>
+            <button class="icon-button ripple-target" id="settingsButton" type="button" aria-label="设置">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">PERSONAL LIBRARY</span>
+            <h1>让每一张图片，<br />都随时可用。</h1>
+            <p>图片安全存放在自己的服务器。上传、整理并复制永久链接，让创作资产不再散落。</p>
+            <div class="hero-actions">
+              <button class="filled-button ripple-target" id="pickFilesButton" type="button">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#upload-file"></use></svg>
+                <span>选择图片</span>
+              </button>
+              <button class="tonal-button ripple-target" id="urlUploadButton" type="button">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#add-link"></use></svg>
+                <span>从 URL 保存</span>
+              </button>
+              <input id="fileInput" type="file" accept="image/*" multiple hidden />
+            </div>
+          </div>
+
+          <div class="drop-zone ripple-target" id="dropZone" tabindex="0" role="button" aria-label="选择或拖放图片上传">
+            <span class="drop-icon" aria-hidden="true">
+              <svg class="icon"><use href="/icons.svg#cloud-upload"></use></svg>
+            </span>
+            <div class="drop-copy">
+              <strong>拖放图片到这里</strong>
+              <span>或点击浏览本地文件</span>
+            </div>
+            <span class="format-chip">PNG · JPEG · GIF · WebP · BMP · AVIF</span>
+          </div>
+        </section>
+
+        <div id="imagesView">
+          <section class="library-heading">
+            <div>
+              <span class="eyebrow">COLLECTION</span>
+              <h2>图片作品流</h2>
+            </div>
+            <div class="library-tools">
+              <div class="menu-anchor sort-control">
+              <select id="sortSelect" aria-hidden="true" tabindex="-1" hidden>
+                <option value="newest">最新上传</option>
+                <option value="oldest">最早上传</option>
+                <option value="largest">文件最大</option>
+                <option value="smallest">文件最小</option>
+                <option value="name">名称排序</option>
+              </select>
+              <button class="sort-button ripple-target" id="sortButton" type="button" aria-label="图片排序：最新上传" aria-haspopup="menu" aria-expanded="false" aria-controls="sortMenu">
+                <span id="sortLabel">最新上传</span>
+                <svg class="icon sort-chevron" aria-hidden="true"><use href="/icons.svg#expand-more"></use></svg>
+              </button>
+              <div class="floating-menu sort-menu" id="sortMenu" role="menu" aria-label="图片排序方式" hidden>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="true" data-sort-value="newest">
+                  <span>最新上传</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-sort-value="oldest">
+                  <span>最早上传</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-sort-value="largest">
+                  <span>文件最大</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-sort-value="smallest">
+                  <span>文件最小</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+                <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-sort-value="name">
+                  <span>名称排序</span>
+                  <svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                </button>
+              </div>
+              </div>
+              <button class="outlined-button compact ripple-target" id="filterButton" type="button" aria-expanded="false" aria-controls="filterPanel">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#filter"></use></svg>
+                <span>筛选</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="filter-panel hidden" id="filterPanel">
+          <div class="filter-grid">
+            <label><span>格式</span><select id="typeFilter"><option value="">全部格式</option><option value="png">PNG</option><option value="jpg">JPEG</option><option value="gif">GIF</option><option value="webp">WebP</option><option value="bmp">BMP</option><option value="avif">AVIF</option></select></label>
+            <label><span>起始日期</span><input id="dateFromFilter" type="date" /></label>
+            <label><span>结束日期</span><input id="dateToFilter" type="date" /></label>
+            <label><span>文件大小</span><select id="sizeFilter"><option value="">不限大小</option><option value="1048576">大于 1 MB</option><option value="5242880">大于 5 MB</option><option value="10485760">大于 10 MB</option></select></label>
+            <label><span>相册</span><select id="albumFilter"><option value="">全部相册</option></select></label>
+            <label><span>标签</span><select id="tagFilter"><option value="">全部标签</option></select></label>
+          </div>
+          <div class="quick-filters">
+            <button class="filter-chip ripple-target" type="button" data-quick-filter="recent">最近 30 天</button>
+            <button class="filter-chip ripple-target" type="button" data-quick-filter="large">大文件</button>
+            <button class="filter-chip ripple-target" type="button" data-quick-filter="untagged">无标签</button>
+            <button class="text-button compact ripple-target" id="clearFiltersButton" type="button">清除筛选</button>
+          </div>
+          </section>
+
+          <section class="selection-bar hidden" id="selectionBar" aria-live="polite">
+          <span class="selection-copy">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+            已选择 <strong id="selectedCount">0</strong> 张
+          </span>
+          <div class="selection-actions">
+            <button class="text-button compact ripple-target" id="copySelectedLinksButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#link"></use></svg>
+              <span>复制链接</span>
+            </button>
+            <button class="text-button compact ripple-target" id="copySelectedMarkdownButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#code"></use></svg>
+              <span>复制 Markdown</span>
+            </button>
+            <button class="tonal-button compact ripple-target" id="batchAlbumsButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#folder"></use></svg>
+              <span>设置相册</span>
+            </button>
+            <button class="tonal-button compact ripple-target" id="archiveSelectedButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#archive"></use></svg>
+              <span id="archiveSelectedLabel">归档</span>
+            </button>
+            <button class="text-button compact ripple-target" id="clearSelectionButton" type="button">取消</button>
+            <button class="danger-button compact ripple-target" id="deleteSelectedButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#delete"></use></svg>
+              <span>永久删除</span>
+            </button>
+          </div>
+          </section>
+
+          <section class="gallery" id="gallery" aria-live="polite"></section>
+          <section class="empty hidden" id="emptyState">
+            <span class="empty-icon" aria-hidden="true">
+              <svg class="icon"><use href="/icons.svg#image"></use></svg>
+            </span>
+            <h2>还没有图片</h2>
+            <p>上传第一张图片，建立你的创作资产库。</p>
+            <button class="filled-button ripple-target" id="emptyUploadButton" type="button">选择图片</button>
+          </section>
+
+          <nav class="pagination hidden" id="pagination" aria-label="图片分页">
+            <button class="outlined-button compact ripple-target" id="previousPage" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-back"></use></svg>
+              <span>上一页</span>
+            </button>
+            <span id="pageInfo"></span>
+            <button class="outlined-button compact ripple-target" id="nextPage" type="button">
+              <span>下一页</span>
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-forward"></use></svg>
+            </button>
+          </nav>
+        </div>
+
+        <section class="albums-view hidden" id="albumsView" aria-live="polite">
+          <div class="albums-view-heading">
+            <div>
+              <span class="eyebrow">ALBUMS</span>
+              <h2>相册</h2>
+              <p>像手机相册一样整理图片，封面偏好保存在当前浏览器。</p>
+            </div>
+            <button class="filled-button compact ripple-target" id="newAlbumButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#folder"></use></svg>
+              <span>新建相册</span>
+            </button>
+          </div>
+          <div class="albums-gallery" id="albumsGallery"></div>
+          <div class="albums-empty hidden" id="albumsEmpty">
+            <span class="empty-icon" aria-hidden="true">
+              <svg class="icon"><use href="/icons.svg#folder"></use></svg>
+            </span>
+            <h2>还没有相册</h2>
+            <p>创建第一个相册，开始整理图片。</p>
+            <button class="filled-button ripple-target" id="emptyAlbumButton" type="button">创建相册</button>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主要导航">
+        <button class="bottom-nav-item active ripple-target" data-view="active" type="button">
+          <span class="nav-indicator"><svg class="icon" aria-hidden="true"><use href="/icons.svg#photo-library"></use></svg></span>
+          <span>图片</span>
+        </button>
+        <button class="bottom-nav-item ripple-target" data-view="archived" type="button">
+          <span class="nav-indicator"><svg class="icon" aria-hidden="true"><use href="/icons.svg#archive"></use></svg></span>
+          <span>归档</span>
+        </button>
+        <button class="bottom-nav-item ripple-target" data-view="albums" type="button">
+          <span class="nav-indicator"><svg class="icon" aria-hidden="true"><use href="/icons.svg#folder"></use></svg></span>
+          <span>相册</span>
+        </button>
+      </nav>
+    </div>
+
+    <aside class="palette-panel" id="palettePanel" aria-label="Monet 动态配色" hidden>
+      <div class="palette-heading">
+        <div>
+          <span class="eyebrow">DYNAMIC COLOR</span>
+          <h2>Monet 动态配色</h2>
+        </div>
+        <button class="dialog-close ripple-target" id="closePaletteButton" type="button" aria-label="关闭动态配色">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+        </button>
+      </div>
+      <p>从图床中选择任意图片提取主色，并生成完整的 Light/Dark 色彩角色。配色只保存在当前浏览器。</p>
+      <button class="tonal-button wide ripple-target" id="extractPaletteButton" type="button">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#image"></use></svg>
+        <span>选择图片取色</span>
+      </button>
+      <div class="palette-label">预设种子色</div>
+      <div class="palette-swatches" role="group" aria-label="预设种子色">
+        <button class="palette-swatch selected ripple-target" type="button" style="--swatch:#6750a4" data-seed="#6750a4" aria-label="紫色"></button>
+        <button class="palette-swatch ripple-target" type="button" style="--swatch:#006a6a" data-seed="#006a6a" aria-label="青色"></button>
+        <button class="palette-swatch ripple-target" type="button" style="--swatch:#8c4a60" data-seed="#8c4a60" aria-label="玫瑰色"></button>
+        <button class="palette-swatch ripple-target" type="button" style="--swatch:#386a20" data-seed="#386a20" aria-label="绿色"></button>
+        <button class="palette-swatch ripple-target" type="button" style="--swatch:#805500" data-seed="#805500" aria-label="琥珀色"></button>
+      </div>
+      <div class="palette-footer">
+        <span id="paletteStatus">当前种子色 <strong>#6750A4</strong></span>
+        <button class="text-button compact ripple-target" id="resetPaletteButton" type="button">恢复默认</button>
+      </div>
+    </aside>
+
+    <dialog id="previewDialog" class="preview-dialog">
+      <button class="dialog-close preview-close ripple-target" data-close="previewDialog" type="button" aria-label="关闭预览">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+      </button>
+      <img id="previewImage" alt="" />
+      <div id="previewName"></div>
+    </dialog>
+
+    <dialog id="paletteSourceDialog">
+      <div class="dialog-form">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">COLOR SOURCE</span><h2>选择取色图片</h2></div>
+          <button class="dialog-close ripple-target" data-close="paletteSourceDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <p class="dialog-supporting">可从图床中的任意在库图片生成莫奈配色。</p>
+        <form class="palette-source-search" id="paletteSourceSearchForm">
+          <input id="paletteSourceSearchInput" type="search" placeholder="搜索图片" />
+          <button class="tonal-button compact ripple-target" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
+            <span>搜索</span>
+          </button>
+        </form>
+        <div class="palette-source-grid" id="paletteSourceGrid"></div>
+        <div class="palette-source-empty hidden" id="paletteSourceEmpty">没有匹配的图片。</div>
+        <div class="palette-source-status hidden" id="paletteSourceStatus" role="status" aria-live="polite"></div>
+        <nav class="palette-source-pagination" aria-label="取色图片分页">
+          <button class="outlined-button compact ripple-target" id="paletteSourcePrevious" type="button">上一页</button>
+          <span id="paletteSourcePageInfo">1 / 1</span>
+          <button class="outlined-button compact ripple-target" id="paletteSourceNext" type="button">下一页</button>
+        </nav>
+      </div>
+    </dialog>
+
+    <dialog id="urlDialog">
+      <form id="urlUploadForm" class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">REMOTE IMAGE</span>
+            <h2>从 URL 保存</h2>
+          </div>
+          <button class="dialog-close ripple-target" data-close="urlDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <p class="dialog-supporting">粘贴公开图片地址，将它保存到你的服务器。</p>
+        <label class="text-field">
+          <span>图片地址</span>
+          <input id="urlInput" type="url" placeholder="https://example.com/image.png" required />
+        </label>
+        <label class="text-field">
+          <span>文件名（可选）</span>
+          <input id="urlNameInput" placeholder="image.png" />
+        </label>
+        <button class="filled-button wide ripple-target" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#cloud-upload"></use></svg>
+          <span>保存图片</span>
+        </button>
+      </form>
+    </dialog>
+
+    <dialog id="settingsDialog">
+      <div class="dialog-form settings-content">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">PREFERENCES</span>
+            <h2>设置</h2>
+          </div>
+          <button class="dialog-close ripple-target" data-close="settingsDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <div class="settings-section-heading">
+          <span class="settings-section-icon" aria-hidden="true">
+            <svg class="icon"><use href="/icons.svg#mcp"></use></svg>
+          </span>
+          <div>
+            <strong>MCP 连接</strong>
+            <span>Streamable HTTP</span>
+          </div>
+        </div>
+        <p class="dialog-supporting">在支持远程 MCP 的客户端中添加以下地址，并配置相同认证请求头。</p>
+        <label class="connection-field">
+          <span>连接地址</span>
+          <div class="copy-field">
+            <code id="mcpEndpoint"></code>
+            <button class="text-button compact ripple-target" type="button" data-copy-target="mcpEndpoint">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#content-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+        </label>
+        <label class="connection-field">
+          <span>认证请求头</span>
+          <div class="copy-field">
+            <code id="authExample"></code>
+            <button class="text-button compact ripple-target" type="button" data-copy-target="authExample">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#content-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+        </label>
+        <p class="muted">Token 只保存在当前浏览器会话中。图片公开地址无需认证。</p>
+        <div class="settings-divider"></div>
+        <div class="settings-section-heading">
+          <span class="settings-section-icon" aria-hidden="true">
+            <svg class="icon"><use href="/icons.svg#health"></use></svg>
+          </span>
+          <div><strong>运行与维护</strong><span id="runtimeVersion">ImgBed</span></div>
+        </div>
+        <dl class="settings-status-grid">
+          <div><dt>运行时间</dt><dd id="runtimeUptime">—</dd></div>
+          <div><dt>像素限制</dt><dd id="runtimePixelLimit">—</dd></div>
+          <div><dt>最近数据库备份</dt><dd id="runtimeLastBackup">从未</dd></div>
+          <div><dt>Token 安全</dt><dd id="runtimeTokenStrength">—</dd></div>
+        </dl>
+        <div class="settings-maintenance-actions">
+          <button class="tonal-button compact ripple-target" id="storageStrategiesButton" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#database"></use></svg>
+            <span>存储策略</span>
+          </button>
+          <button class="tonal-button compact ripple-target" id="storageCheckButton" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#health"></use></svg>
+            <span>检查存储</span>
+          </button>
+          <button class="outlined-button compact ripple-target" id="databaseBackupButton" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#database"></use></svg>
+            <span>导出数据库</span>
+          </button>
+          <button class="outlined-button compact ripple-target" id="manageAlbumsButton" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#folder"></use></svg>
+            <span>相册与分享</span>
+          </button>
+        </div>
+        <div class="maintenance-result hidden" id="maintenanceResult" role="status"></div>
+        <p class="muted">完整备份必须同时保存 <code>data/</code> 与 <code>uploads/</code>，并确保来自同一时间点。</p>
+        <div class="settings-divider"></div>
+        <div class="settings-danger-copy">
+          <strong>退出当前会话</strong>
+          <span>退出前会再次确认，避免误触。</span>
+        </div>
+        <button class="danger-button wide ripple-target" id="settingsLogoutButton" type="button">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#logout"></use></svg>
+          <span>退出登录</span>
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="storageStrategiesDialog">
+      <form class="dialog-form storage-strategies-content" id="storageStrategyForm">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">STORAGE</span>
+            <h2>存储策略</h2>
+          </div>
+          <button class="dialog-close ripple-target" data-close="storageStrategiesDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <p class="dialog-supporting">未配置第三方时，图片始终存放在服务器本地。上传仍由 ImgBed 服务端处理，不会向浏览器暴露凭据。</p>
+        <section class="storage-strategy-list" id="storageStrategiesList" aria-live="polite"></section>
+        <div class="settings-divider"></div>
+        <h3 class="storage-form-heading">新增存储策略</h3>
+        <div class="storage-form-grid">
+          <label class="text-field"><span>名称</span><input id="storageStrategyName" maxlength="60" placeholder="例如：Cloudflare R2" required /></label>
+          <label class="text-field"><span>类型</span>
+            <input id="storageStrategyDriver" type="hidden" value="local" />
+            <div class="menu-anchor storage-driver-control">
+              <button class="storage-driver-button ripple-target" id="storageDriverButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="storageDriverMenu">
+                <span class="storage-driver-button-mark" id="storageDriverButtonMark" aria-hidden="true"><svg class="icon"><use href="/icons.svg#database"></use></svg></span>
+                <span id="storageDriverLabel">本地磁盘</span>
+                <svg class="icon storage-driver-chevron" aria-hidden="true"><use href="/icons.svg#expand-more"></use></svg>
+              </button>
+              <div class="floating-menu storage-driver-menu" id="storageDriverMenu" role="menu" aria-label="选择存储类型" hidden>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="local" aria-checked="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#database"></use></svg><span>本地磁盘</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="s3" aria-checked="false"><img alt="" /><span>AWS S3</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="r2" aria-checked="false"><img alt="" /><span>Cloudflare R2</span><small>S3 兼容</small></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="oss" aria-checked="false"><img alt="" /><span>阿里云 OSS</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="cos" aria-checked="false"><img alt="" /><span>腾讯云 COS</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="kodo" aria-checked="false"><img alt="" /><span>七牛云 Kodo</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="uss" aria-checked="false"><img alt="" /><span>又拍云 USS</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="sftp" aria-checked="false"><img alt="" /><span>SFTP</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="ftp" aria-checked="false"><img alt="" /><span>FTP</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="webdav" aria-checked="false"><img alt="" /><span>WebDAV</span></button>
+                <button class="storage-driver-option" type="button" role="menuitemradio" data-storage-driver="minio" aria-checked="false"><img alt="" /><span>MinIO</span><small>S3 兼容</small></button>
+              </div>
+            </div>
+          </label>
+          <div class="storage-config-fields" id="storageConfigFields"></div>
+        </div>
+        <div class="storage-strategy-result hidden" id="storageStrategyResult" role="status"></div>
+        <button class="filled-button wide ripple-target" id="saveStorageStrategyButton" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#add"></use></svg>
+          <span>保存存储策略</span>
+        </button>
+      </form>
+    </dialog>
+
+    <dialog id="detailsDialog">
+      <form class="dialog-form details-content" id="detailsForm">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">IMAGE DETAILS</span>
+            <h2>图片详情</h2>
+          </div>
+          <button class="dialog-close ripple-target" data-close="detailsDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <img class="details-preview" id="detailsPreview" alt="" />
+        <label class="text-field">
+          <span>图片名称</span>
+          <input id="detailsNameInput" maxlength="200" required />
+        </label>
+        <dl class="details-grid">
+          <div><dt>格式</dt><dd id="detailsMime"></dd></div>
+          <div><dt>大小</dt><dd id="detailsSize"></dd></div>
+          <div><dt>尺寸</dt><dd id="detailsDimensions"></dd></div>
+          <div><dt>长宽比</dt><dd id="detailsAspectRatio"></dd></div>
+          <div><dt>上传时间</dt><dd id="detailsDate"></dd></div>
+          <div><dt>图片 ID</dt><dd id="detailsId"></dd></div>
+          <div class="details-wide"><dt>SHA-256</dt><dd id="detailsHash"></dd></div>
+          <div class="details-wide"><dt>隐私信息</dt><dd id="detailsPrivacy"></dd></div>
+        </dl>
+        <div class="organization-grid">
+          <label class="text-field">
+            <span>标签（使用逗号分隔）</span>
+            <input id="detailsTagsInput" placeholder="博客, 设计稿" />
+          </label>
+          <div class="text-field album-field">
+            <span>所属相册</span>
+            <div class="album-choice-list hidden" id="detailsAlbumChoices" role="group" aria-label="选择所属相册"></div>
+            <div class="album-picker-empty hidden" id="detailsAlbumsEmpty">
+              <span class="album-picker-empty-icon" aria-hidden="true">
+                <svg class="icon"><use href="/icons.svg#folder"></use></svg>
+              </span>
+              <span>
+                <strong>还没有相册</strong>
+                <small>先创建相册，再整理这张图片。</small>
+              </span>
+              <button class="tonal-button compact ripple-target" id="createAlbumFromDetailsButton" type="button">创建相册</button>
+            </div>
+          </div>
+        </div>
+        <label class="connection-field">
+          <span>公开地址</span>
+          <div class="copy-field">
+            <code id="detailsUrl"></code>
+            <button class="text-button compact ripple-target" type="button" data-copy-target="detailsUrl">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#content-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+        </label>
+        <label class="connection-field">
+          <span>Markdown</span>
+          <div class="copy-field">
+            <code id="detailsMarkdown"></code>
+            <button class="text-button compact ripple-target" type="button" data-copy-target="detailsMarkdown">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#content-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+        </label>
+        <label class="connection-field">
+          <span>HTML</span>
+          <div class="copy-field">
+            <code id="detailsHtml"></code>
+            <button class="text-button compact ripple-target" type="button" data-copy-target="detailsHtml">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#content-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+        </label>
+        <label class="connection-field">
+          <span>BBCode</span>
+          <div class="copy-field">
+            <code id="detailsBbcode"></code>
+            <button class="text-button compact ripple-target" type="button" data-copy-target="detailsBbcode">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#content-copy"></use></svg>
+              <span>复制</span>
+            </button>
+          </div>
+        </label>
+        <div class="details-secondary-actions">
+          <a class="action-link outlined-button compact ripple-target" id="detailsDownload" href="#" download>
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#download"></use></svg>
+            <span>下载原图</span>
+          </a>
+          <button class="tonal-button compact ripple-target" id="openImageShareButton" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#share"></use></svg>
+            <span>创建私密分享</span>
+          </button>
+        </div>
+        <button class="filled-button wide ripple-target" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#edit"></use></svg>
+          <span>保存更改</span>
+        </button>
+      </form>
+    </dialog>
+
+    <dialog id="shareDialog">
+      <form class="dialog-form" id="shareForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">PRIVATE SHARE</span><h2>创建私密分享</h2></div>
+          <button class="dialog-close ripple-target" data-close="shareDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <p class="dialog-supporting" id="shareTargetName"></p>
+        <input id="shareImageId" type="hidden" />
+        <input id="shareAlbumId" type="hidden" />
+        <label class="text-field"><span>访问密码（可选）</span><input id="sharePasswordInput" type="password" autocomplete="new-password" /></label>
+        <div class="text-field">
+          <span>有效期</span>
+          <div class="menu-anchor share-expiry-control">
+            <select id="shareExpirySelect" hidden aria-hidden="true" tabindex="-1">
+              <option value="1">1 小时</option>
+              <option value="24" selected>24 小时</option>
+              <option value="168">7 天</option>
+              <option value="720">30 天</option>
+              <option value="custom">自定义时长</option>
+              <option value="">长期有效</option>
+            </select>
+            <button
+              class="share-expiry-button ripple-target"
+              id="shareExpiryButton"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="shareExpiryMenu"
+            >
+              <span id="shareExpiryLabel">24 小时</span>
+              <svg class="icon select-chevron" aria-hidden="true"><use href="/icons.svg#expand-more"></use></svg>
+            </button>
+            <div class="floating-menu share-expiry-menu" id="shareExpiryMenu" role="menu" aria-label="分享有效期" hidden>
+              <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-share-expiry-value="1">
+                <span>1 小时</span><svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+              </button>
+              <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="true" data-share-expiry-value="24">
+                <span>24 小时</span><svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+              </button>
+              <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-share-expiry-value="168">
+                <span>7 天</span><svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+              </button>
+              <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-share-expiry-value="720">
+                <span>30 天</span><svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+              </button>
+              <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-share-expiry-value="custom">
+                <span>自定义时长</span><svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+              </button>
+              <button class="menu-option ripple-target" type="button" role="menuitemradio" aria-checked="false" data-share-expiry-value="">
+                <span>长期有效</span><svg class="icon menu-check" aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="text-field share-custom-expiry hidden" id="shareCustomExpiry">
+          <label class="field-label" for="shareCustomExpiryInput">自定义时长</label>
+          <div class="share-duration-control">
+            <input id="shareCustomExpiryInput" type="number" min="1" max="8760" step="1" value="1" inputmode="numeric" />
+            <select id="shareCustomExpiryUnit" hidden aria-hidden="true" tabindex="-1">
+                <option value="1" selected>小时</option>
+                <option value="24">天</option>
+            </select>
+            <div class="duration-unit-toggle" role="group" aria-label="自定义时长单位">
+              <button class="ripple-target selected" type="button" data-share-expiry-unit="1" aria-pressed="true">小时</button>
+              <button class="ripple-target" type="button" data-share-expiry-unit="24" aria-pressed="false">天</button>
+            </div>
+          </div>
+          <small class="field-supporting">默认单位为小时，最长可设置一年。</small>
+        </div>
+        <button class="filled-button wide ripple-target" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#share"></use></svg>
+          <span>生成分享链接</span>
+        </button>
+        <div class="copy-field hidden" id="shareResultField">
+          <code id="shareResultUrl"></code>
+          <button class="text-button compact ripple-target" type="button" data-copy-target="shareResultUrl">复制</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="albumsDialog">
+      <div class="dialog-form albums-content">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">ORGANIZE & SHARE</span><h2>相册与分享</h2></div>
+          <button class="dialog-close ripple-target" data-close="albumsDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <form class="album-create-form" id="albumCreateForm">
+          <label class="text-field"><span>新相册名称</span><input id="albumNameInput" required maxlength="60" /></label>
+          <label class="text-field"><span>说明（可选）</span><input id="albumDescriptionInput" maxlength="500" /></label>
+          <button class="filled-button compact ripple-target" type="submit">创建相册</button>
+        </form>
+        <div class="album-create-result hidden" id="albumCreateResult" role="status" aria-live="polite"></div>
+        <section><h3>相册</h3><div class="management-list" id="albumsList"></div></section>
+        <section><h3>有效分享</h3><div class="management-list" id="sharesList"></div></section>
+      </div>
+    </dialog>
+
+    <dialog id="albumCoverDialog">
+      <div class="dialog-form">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">ALBUM COVER</span><h2>选择相册封面</h2></div>
+          <button class="dialog-close ripple-target" data-close="albumCoverDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <p class="dialog-supporting" id="albumCoverSupporting"></p>
+        <button class="tonal-button wide ripple-target" id="useAutomaticCoverButton" type="button">
+          使用自动拼图
+        </button>
+        <div class="album-cover-options" id="albumCoverOptions"></div>
+      </div>
+    </dialog>
+
+    <dialog id="batchAlbumsDialog">
+      <form class="dialog-form" id="batchAlbumsForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">BATCH ORGANIZE</span><h2>批量设置相册</h2></div>
+          <button class="dialog-close ripple-target" data-close="batchAlbumsDialog" type="button" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <p class="dialog-supporting" id="batchAlbumsSupporting"></p>
+        <div class="batch-album-choices" id="batchAlbumChoices"></div>
+        <div class="album-picker-empty hidden" id="batchAlbumsEmpty">
+          <span class="album-picker-empty-icon" aria-hidden="true">
+            <svg class="icon"><use href="/icons.svg#folder"></use></svg>
+          </span>
+          <span><strong>还没有相册</strong><small>先创建相册，再批量整理图片。</small></span>
+          <button class="tonal-button compact ripple-target" id="createAlbumFromBatchButton" type="button">创建相册</button>
+        </div>
+        <div class="batch-albums-result hidden" id="batchAlbumsResult" role="status"></div>
+        <button class="filled-button wide ripple-target" id="saveBatchAlbumsButton" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#folder"></use></svg>
+          <span>应用相册更改</span>
+        </button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <section class="uploading hidden" id="uploading" role="region" aria-label="上传状态">
+      <div class="uploading-heading">
+        <span class="uploading-icon" id="uploadingIcon" aria-hidden="true">
+          <svg class="icon"><use href="/icons.svg#cloud-upload"></use></svg>
+        </span>
+        <div>
+          <strong id="uploadingText" aria-live="polite">正在上传…</strong>
+          <span id="uploadingSupporting">请保持页面开启</span>
+        </div>
+      </div>
+      <div class="linear-progress" id="uploadProgress" role="progressbar" aria-label="上传进度" aria-valuemin="0" aria-valuemax="100">
+        <span id="uploadProgressBar"></span>
+      </div>
+      <div class="upload-result-actions hidden" id="uploadResultActions">
+        <button class="text-button compact ripple-target" id="copyUploadedMarkdown" type="button">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#code"></use></svg>
+          <span>复制 Markdown</span>
+        </button>
+        <button class="text-button compact ripple-target" id="copyUploadedLinks" type="button">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#link"></use></svg>
+          <span>复制链接</span>
+        </button>
+        <button class="filled-button compact ripple-target" id="finishUploadButton" type="button">完成</button>
+      </div>
+    </section>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

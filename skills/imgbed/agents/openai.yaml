@@ -1,0 +1,4 @@
+interface:
+  display_name: "个人图床"
+  short_description: "通过 MCP 上传、查询、索引并管理服务器中的个人图片资源"
+  default_prompt: "Use $imgbed to find or upload an image and return its original URL."

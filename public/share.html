@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fffbfe" />
+    <title>ImgBed · 私密分享</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="share-page">
+    <main class="share-shell">
+      <header class="share-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="/icons.svg#photo-library"></use></svg>
+        </span>
+        <div><strong>ImgBed</strong><span>私密图片分享</span></div>
+      </header>
+
+      <section class="share-access" id="shareAccess">
+        <span class="share-lock" aria-hidden="true">
+          <svg class="icon"><use href="/icons.svg#lock"></use></svg>
+        </span>
+        <h1>正在打开分享…</h1>
+        <p id="shareMessage">请稍候</p>
+        <form class="hidden" id="sharePasswordForm">
+          <label class="text-field">
+            <span>访问密码</span>
+            <input id="sharePassword" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="filled-button wide" type="submit">查看分享</button>
+        </form>
+      </section>
+
+      <section class="share-content hidden" id="shareContent">
+        <div class="share-heading">
+          <div><span class="eyebrow">SHARED FROM IMGBED</span><h1 id="shareTitle"></h1></div>
+          <div class="share-heading-actions">
+            <span id="shareExpiry"></span>
+            <button class="outlined-button compact" id="copyShareLink" type="button">复制分享链接</button>
+          </div>
+        </div>
+        <p id="shareDescription"></p>
+        <div class="share-gallery" id="shareGallery"></div>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/share.js"></script>
+  </body>
+</html>

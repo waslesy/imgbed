@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#f3f3fa"/>
+  <rect x="240" y="180" width="720" height="440" rx="36" fill="#ffffff"/>
+  <rect x="516" y="248" width="168" height="168" rx="52" fill="#dbe2f9"/>
+  <g transform="translate(552 284)" fill="none" stroke="#465d91" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 20h76l10 18v58H0V38z"/>
+    <path d="M0 38h96"/>
+    <path d="M34 63h28"/>
+  </g>
+  <text x="600" y="494" text-anchor="middle" fill="#1a1b20"
+    font-family="Inter, Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif"
+    font-size="38" font-weight="600">图片已归档</text>
+  <text x="600" y="548" text-anchor="middle" fill="#575e71"
+    font-family="Inter, Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif"
+    font-size="22">原文件仍被安全保留，可在 ImgBed 中恢复</text>
+</svg>

@@ -1,0 +1,15 @@
+services:
+  imgbed:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3210:3210"
+    environment:
+      IMGBED_HOST: 0.0.0.0
+      IMGBED_PORT: 3210
+      IMGBED_TOKEN: ${IMGBED_TOKEN:?Set IMGBED_TOKEN}
+      IMGBED_PUBLIC_BASE_URL: ${IMGBED_PUBLIC_BASE_URL:-}
+      IMGBED_TRUST_PROXY: ${IMGBED_TRUST_PROXY:-false}
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
